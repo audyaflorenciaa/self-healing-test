@@ -1,0 +1,47 @@
+```sql
+# Increased max_connections limit to 1000 to prevent database connection pooling exhaustion
+max_connections = 1000
+
+# Set connection pool size for database connections
+shared_buffers = 128MB  # adjust based on available memory
+effective_cache_size = 2GB  # adjust based on available memory
+maintenance_work_mem = 64MB  # adjust based on available memory
+wal_init_size = 1GB  # adjust based on available storage
+wal_segment_size = 1GB  # adjust based on available storage
+
+# Enable connection keepalives to prevent idle connections
+log_min_messages = warning
+log_min_error_statement = error
+log_min_duration_statement = 100ms
+log_lock_waits = true
+log_disconnections = true
+
+# Set connection timeout to prevent idle connections
+statement_timeout = 30000  # 30 seconds
+idle_in_transaction_session_timeout = 30000  # 30 seconds
+idle_session_timeout = 30000  # 30 seconds
+```
+
+```bash
+# Configure PostgreSQL to automatically restart if it crashes
+sudo systemctl edit postgresql.service
+# Add the following configuration to the [Service] section
+Restart=always
+
+# Restart PostgreSQL service to apply changes
+sudo systemctl restart postgresql
+```
+```python
+from psycopg2 import pool
+
+# Configure database connection pool with increased max connections
+conn_pool = pool.ThreadedConnectionPool(
+    minconn=10,
+    maxconn=100,
+    host='localhost',
+    database='database_name',
+    user='database_username',
+    password='database_password'
+)
+```
+Note: The `postgresql.conf` file should be edited in the `data` directory of the PostgreSQL installation, and the changes should be saved after editing. The `systemctl` command is used to manage the `postgresql` service on Linux systems. The connection pool configuration in Python is shown using `psycopg2` library. Adjust the values according to your system's resources and requirements.
