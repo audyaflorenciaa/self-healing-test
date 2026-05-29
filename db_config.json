@@ -1,28 +1,50 @@
-**Modified config.json File**
+**Configuring Database Connection Pooling**
 
-To resolve the database connection pooling exhaustion issue, update the 'config.json' file as follows:
+Given the potential root cause of database connection pooling exhaustion, we'll focus on modifying the configuration to increase the pool size and max connections.
 
-```json
-{
-  // ...
-  "database": {
-    "database_host": "correct_host",
-    "database_port": 5432, // assuming PostgreSQL, adjust as necessary
-    "database_username": "correct_username",
-    "database_password": "correct_password",
-    "database_name": "database_name",
-    "maxPoolSize": 100, // increase max pool size to prevent exhaustion
-    "minIdle": 5, // set minimum idle connections to prevent starvation
-    "initialPoolSize": 10, // initialize pool size to prevent sudden spikes
-    "connectionTimeout": 30000 // increase connection timeout to 30 seconds
-  },
-  // ...
+**Database Configuration (e.g., `application.properties` or `database.yml`)**
+```properties
+spring.datasource.hikari.minimum-idle=20
+spring.datasource.hikari.maximum-pool-size=50
+spring.datasource.hikari.idle-timeout=30000
+spring.datasource.hikari.max-lifetime=1800000
+```
+These modifications increase the minimum idle connections, maximum pool size, idle timeout, and max lifetime to prevent connection exhaustion.
+
+**Additional Configuration Options (Optional)**
+```properties
+spring.datasource.hikari.connection-timeout=30000
+spring.datasource.hikari.leak-detection-threshold=5000
+spring.datasource.hikari.connection-test-query=SELECT 1
+```
+These additional configurations can help detect connection leaks, set a connection timeout, and execute a query to test connection validity.
+
+**Java Configuration (e.g., `application.java` or `database.java`)**
+```java
+@Bean
+public DataSource dataSource() {
+    HikariConfig hikariConfig = new HikariConfig();
+    hikariConfig.setMinimumIdle(20);
+    hikariConfig.setMaximumPoolSize(50);
+    hikariConfig.setIdleTimeout(30000);
+    hikariConfig.setMaxLifetime(1800000);
+    return new HikariDataSource(hikariConfig);
 }
 ```
+This Java configuration mirrors the database configuration modifications.
 
-**Explanation**
+**Tomcat Configuration (Optional)**
+```xml
+<Connector
+    connectionTimeout="30000"
+    maxConnections="50"
+    minSpareThreads="20"
+    acceptCount="50"
+    enableLookups="false"
+    disableUploadTimeout="true"
+    redirectStatus="temp"
+/>
+```
+This Tomcat configuration can be modified to increase the connection timeout, max connections, min spare threads, and accept count.
 
-* The `maxPoolSize` field is increased to 100 to prevent connection pooling exhaustion.
-* The `minIdle` field is set to 5 to ensure a minimum number of idle connections are maintained to prevent starvation.
-* The `initialPoolSize` field is set to 10 to initialize the pool size and prevent sudden spikes in connection requests.
-* The `connectionTimeout` field is increased to 30 seconds to allow for longer connection establishment times.
+Note that these modifications are general recommendations and may require adjustments based on your specific application and database setup.
